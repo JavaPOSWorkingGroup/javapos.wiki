@@ -77,7 +77,7 @@ denis@modula:~/javapos-jms$ jdeps -summary -recursive --class-path '*' --dot-out
 
 ```
 Resulting in the following dependency graph:
-[TODO insert summary.dot.png here]	
+![dependency graph](images/summary.dot.png)	
 
 Let's now drill deeper in our dependency hierarchy starting from the base, which we know is the _javapos-contracts_ JAR.
 
