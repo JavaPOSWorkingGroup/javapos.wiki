@@ -1,6 +1,10 @@
 Originally the source has been been hosted (and they still are) at http://javapos.com.
 
-This project, in fact, is an aggregating project which does not contain source code itself.
+When the migration of the JavaPOS sources to GitHub was planned targeting a more fine granular library distribution design, some issues come up, which required an adjusted Java package design. This page describes the new library design and the solution for the found issues.
+
+# The New Library Distribution Design
+
+The [javapos](https://github.com/JavaPOSWorkingGroup/javapos) project, in fact, is an aggregating project which does not contain source code itself.
 It aggregates the project jar files from the following projects in this organization
 * [javapos-contracts](https://github.com/JavaPOSWorkingGroup/javapos-contracts)
 * [javapos-controls](https://github.com/JavaPOSWorkingGroup/javapos-controls)
