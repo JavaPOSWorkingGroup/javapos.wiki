@@ -284,3 +284,23 @@ This comes from the fact that _javapos-contracts_ is an __automatic module__ now
 1. _Xerces_ JAR in version 1.2.3 is not JMS compliant and has split packages to several JDK modules.
 2. The package _jpos_ is split between _javapos-contracts_ and _javapos-controls_.
 3. The package _jpos.loader_ is split between _javapos-contracts_ and _javapos-config-loader_.
+
+## Solution Design
+
+### Solving Problem 1 - Xerces JAR not JMS Compliant
+
+TODO
+
+### Solving Problem 2 - _jpos_ Package Split
+
+TODO
+
+### Solving Problem 3 - _jpos.loader_ Package Split
+
+This is, maybe, the simplest of the problems. 
+
+It is causes by the interface _jpos.loader.JposServiceInstance_ which is the only artifact in _javapos-contracts_ package _jpos.loader_. Originally, it was created as part of the _javapos-config-loader_ stand-alone project, before all the JavaPOS sources had been migrated to and joined at GitHub (for details see ["Migrating to And Joining All JavaPOS Sources at GitHub](Migrating-to-And-Joining-All-Sources-At-GitHub.md)).
+
+In fact, it is an interface all Device Service interfaces are extending from and is used at the interface _jpos.loader.JposServiceConnection_ and its reference implementation _jpos.loader.simple.SimpleServiceConnection_ for creating and disposing Device Service instances and bounding them to Device Control instances. It is also the type returned by device provider specific _jpos.loader.JposServiceInstanceFactory_ implementations. 
+
+__So the solution is to move this interface to the _jpos.services_ package__ as it is part of the interfaces defining a JavaPOS device service. This will not cause any backward compatibility issues the interface should only be referenced internally by classes at the _javapos-contracts_ and _javapos-config-loader_ modules. 
