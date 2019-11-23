@@ -289,7 +289,29 @@ This comes from the fact that _javapos-contracts_ is an __automatic module__ now
 
 ### Solving Problem 1 - Xerces JAR not JMS Compliant
 
-TODO
+For reading JavaPOS configurations into memory from and writing to XML files, so called, populators are used (see interface [_jpos.config.JposRegPopulator_](https://github.com/JavaPOSWorkingGroup/javapos-config-loader/blob/2.3.1/src/main/java/jpos/config/JposRegPopulator.java). The JposRegPoplutator for XML writing and reading are implemented using the _Xerces_ library. To get rid of the _Xerces_ library, the XML file reading and writing functionality required by _javapos-config-loader_ must be adopted.  
+
+The _Xerces_ library aggregates 3 different namespaces:
+* _org.w3c.dom_ - implements the W3C DOM specification, a dependency for the Xerces project emanated implementation
+* _org.xml.sax_ - implements the Simple API for XML, for fast XML parser implementations, a dependency for the Xerces project emanated SAX parser implementation
+* _org.apache_ - the actual _Xerces_ namespace containing the emanated _Xerces_ implementation classes
+
+The _org.w3c.dom_ and the _org.xml.sax_ namespaces provided through the _Xerces_ library are also part of Java standard library. That's where the _jdeps_ split package warnings for  _org.w3c.dom_ and _org.xml.sax_ are coming from (see above). In fact, the packages of that namespace in the _Xerces_ library are not in use as they are shadowed by the same ones from the Java standard library. Both namespaces have quite long been integral part of the Java standard library; at least since Java 8 (has been checked), maybe longer. They are part of Java 11 the same way(checked).
+
+So, when we get rid of the _Xerces_ library, the _javapos-config-loader_'s functionality utilizing the classes from the _org.w3c.dom_ and _org.xml.sax_ namespaces is still in place and in fact the same as before (due to the shadowing).
+
+That means, for getting rid of the _Xerces_ library we only need to get rid of the classes imported from the _org.apache_ namespace. The search for "import org.apache." produce 6 matches:
+
+![org.apache imports](images/org.apache-imports.png)
+
+The class [_jpos.config.simple.xml.AbstractXercesRegPopulator_](https://github.com/JavaPOSWorkingGroup/javapos-config-loader/blob/2.3.1/src/main/java/jpos/config/simple/xml/AbstractXercesRegPopulator.java) uses classes from the _org.apache_ namespace only for implementing the XML file writing. Today, this would be implemented differently, without referencing XML DOM implementation classes from the _org.apache_ namespace directly. For an implementation example see [this tutorial](https://www.mkyong.com/java/how-to-create-xml-file-in-java-dom/), e.g.
+
+Using the XML DOM implementation just for writing the XML file from an in-memory JavaPOS configuration representation is quite cumbersome as the representation is first re-created as XML DOM tree which is then written to file using the XML DOM writing facilities. Instead it would be more easier to write the in-memory representation directly to a file. **So, for getting rid of _org.apache_ dependencies in this class, the method [jpos.config.simple.xml.AbstractXercesRegPopulator.convertJposEntriesToXml(Enumeration, OutputStream)](https://github.com/JavaPOSWorkingGroup/javapos-config-loader/blob/3dee85e8134639026447d4725e5b81622e958495/src/main/java/jpos/config/simple/xml/AbstractXercesRegPopulator.java#L154) has to be reimplemented by iterating over the in-memory representation of the configuration and issuing it directly into a file, XML formatted** (Consider to use the Xtend template engine for that).
+
+The class [_jpos.config.simple.xml.Xerces2RegPopulator_](https://github.com/JavaPOSWorkingGroup/javapos-config-loader/blob/2.3.1/src/main/java/jpos/config/simple/xml/Xerces2RegPopulator.java) is using the _org.apache.xerces.jaxp.SAXParserFactoryImpl_ only in the method [_jpos.config.simple.xml.Xerces2RegPopulator.getSAXParser()_](https://github.com/JavaPOSWorkingGroup/javapos-config-loader/blob/3dee85e8134639026447d4725e5b81622e958495/src/main/java/jpos/config/simple/xml/Xerces2RegPopulator.java#L213) for instantiating a _javax.xml.parsers.SAXParserFactory_. **This would be done today using a method _javax.xml.parsers.SAXParserFactory.newInstance()_** which gets the right SAXParser from a JAXP properties configuration or trough the _ServiceLoader_ mechanism. If no SAX parser implementation is found the default implementation  _com.sun.org.apache.xerces.internal.jaxp.SAXParserFactoryImpl_ from the Java standard library will be used which is available at least since Java 8 (maybe earlier) 
+and also in Java 11.
+
+The last import of _org.apache.xerces.parsers.DOMParser_ at [_jpos.profile.XercesProfileFactory_](https://github.com/JavaPOSWorkingGroup/javapos-config-loader/blob/2.3.1/src/main/java/jpos/profile/XercesProfileFactory.java) is easy to fix. The compiler notes already that the declared field [_domParser_](https://github.com/JavaPOSWorkingGroup/javapos-config-loader/blob/3dee85e8134639026447d4725e5b81622e958495/src/main/java/jpos/profile/XercesProfileFactory.java#L230) of that type is never used.
 
 ### Solving Problem 2 - _jpos_ Package Split
 
