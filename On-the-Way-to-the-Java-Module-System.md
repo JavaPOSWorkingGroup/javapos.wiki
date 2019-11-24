@@ -351,3 +351,16 @@ Therefore, the following module names will be chosen for the particular librarie
 * javapos-controls: **org.javapos.controls**
 * javapos-config-loader: **org.javapos.config**
 
+## JMS-compliant Decoupling Trough the Java Service Provider Mechanism
+
+The JMS encourages system designers to use the ServiceLoader based service provider mechanism extensively for module decoupling. It works seamlessly together with the new module system and is preferred over the reflection based instantiation mechanism (the combined calls to _java.lang.Class.forName(String, boolean, ClassLoader)_, _java.lang.Class.getConstructor(Class<?>...)_, and _java.lang.Class.getConstructor(Class<?>...)_). It seems, this is the future at decoupled module design replacing reflection based approaches. The JMS based JavaPOS implementation should support this service provider mechanism as well as the reflection based instantiation mechanism for backward compatibility.
+
+At this approach the _java.util.ServiceLoader_ from the Java standard library provides a list of implementations for a particular service type it has been queried for. An example for how to implement such a combined approach can be found at this class implmentation: _javax.xml.parsers.FactoryFinder_ in the Java 11 standard library.
+
+There are several points for such a decoupling in JavaPOS:
+1. Device Service class instantiations through the [jpos.loader.JposServiceInstanceFactory](https://github.com/JavaPOSWorkingGroup/javapos-config-loader/blob/2.3.1/src/main/java/jpos/loader/JposServiceInstanceFactory.java) every Device Service provider must implement. The affected method is _jpos.loader.simple.SimpleServiceConnection.connect()_.
+2. Device Control instantiation at application side (see [Solving Problem 2](#solving-problem-2---jpos-package-split)) - this would be a new implementation
+3. Instantiation of a _jpos.loader.JposServiceManager_ at the static initializer of _jpos.loader.JposServiceLoader_.
+4. Instantiation of a _jpos.config.JposRegPopulator_. The affected method is _jpos.loader.simple.SimpleServiceManager.initRegPopulator()_.
+
+
