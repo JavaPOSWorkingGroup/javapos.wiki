@@ -334,3 +334,20 @@ It is causes by the interface _jpos.loader.JposServiceInstance_ which is the onl
 In fact, it is an interface all Device Service interfaces are extending from and is used at the interface _jpos.loader.JposServiceConnection_ and its reference implementation _jpos.loader.simple.SimpleServiceConnection_ for creating and disposing Device Service instances and bounding them to Device Control instances. It is also the type returned by device provider specific _jpos.loader.JposServiceInstanceFactory_ implementations. 
 
 **So the solution is to move this interface to the _jpos.services_ package** as it is part of the interfaces defining a JavaPOS device service. This will not cause any backward compatibility issues the interface should only be referenced internally by classes at the _javapos-contracts_ and _javapos-config-loader_ modules. 
+
+## Module Naming
+
+As the solutions for the detected problems from above propose to stay with the library structure it is today, each library will be converted into a Java module. For those, modules names are required which should be unique inside the Java universe and describe its content in recognizable manner. 
+
+A good practice for JMS solutions is to use the reverse domain notation as it is known from Java package names and let the module name be the prefix of all packages it contains. 
+
+To fit the first best practice point, the modules could be named according to the domain [_javapos.org_](https://javapos.org) owned now by [OMG](https://www.omg.org/), the standardization organization the UnifiedPOS standard JavaPOS is an implementation of is maintained at. This is also the group ID the old libraries are publishe under [Maven Central](https://search.maven.org/search?q=javapos) and [JCenter](https://bintray.com/javaposworkinggroup).
+
+However, the second best practice is hard to met because all JavaPOS packages start with the prefix _jpos_, not _org.javapos_. And, in all 3 libraries the contained packages have only the prefix _jpos__ in common. So, there is no library specific prefix available.
+
+Therefore, the following module names will be chosen for the particular libraries:
+
+* javapos-contracts: **org.javapos.contracts**
+* javapos-controls: **org.javapos.controls**
+* javapos-config-loader: **org.javapos.config**
+
