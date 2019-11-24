@@ -315,7 +315,15 @@ The last import of _org.apache.xerces.parsers.DOMParser_ at [_jpos.profile.Xerce
 
 ### Solving Problem 2 - _jpos_ Package Split
 
-TODO
+The JavaPOS Device Control interfaces and the JavaPOS Device Control reference implementations for all device categories are both in the same package _jpos_. Because they are split into different libraries, _javapos-contracts_ and _javapos-controls_ respectively, the split package issues comes up.
+
+To solve this, either one of both must be moved into another package or, both libraries has to be merged again building one module. Because the split package problem would disappear automatically.
+
+The _javapos-controls_ library was separated from the _javapos-contracts_ to allow replacing the Device Control implementation, which is a reference implementation, by a vendor specific one. So merging both together again, would break the initial intention to allow vendor specific implementations with the same qualified names substituting the reference implementation by the vendor specific one on the class-path. Holding the Device Control implementation separate from the _device-contract_ library this approach will continue to work when moving to a Java Module System design. That way, the Device Control reference implementation's module may be substituted on the module path by any vendor specific module with the same implementation classes).
+
+When moving into another package, the JavaPOS Device Control interfaces should be moved to package _jpos.controls_ parallel to the JavaPOS Device Service interfaces which reside at package _jpos.services_. The Device Control implementation should not be moved as its classes are used inside application code by direct reference. Moving them away could cause a big backward compatibility issue which should be avoided. However, moving the Device Control interfaces would only require the Device Control reference implementation and all vendor specific Device Control implementations to be changed, which is a smaller backward compatibility problem than the former one. 
+
+As an additional effort for a future design approach, there could be implemented a JMS compatible _ServiceLoader_ based Device Control loading and instantiating mechanism for Device Control implementations based on the Device Control interfaces as service types. All applications utilizing this new approach for Device Control instantiation could make the device category's JavaPOS version the application is using more explicit and gaining a more secure way than patching the class path to deal with the vendor specific Device Control implementation it wants to use.   
 
 ### Solving Problem 3 - _jpos.loader_ Package Split
 
@@ -325,4 +333,4 @@ It is causes by the interface _jpos.loader.JposServiceInstance_ which is the onl
 
 In fact, it is an interface all Device Service interfaces are extending from and is used at the interface _jpos.loader.JposServiceConnection_ and its reference implementation _jpos.loader.simple.SimpleServiceConnection_ for creating and disposing Device Service instances and bounding them to Device Control instances. It is also the type returned by device provider specific _jpos.loader.JposServiceInstanceFactory_ implementations. 
 
-__So the solution is to move this interface to the _jpos.services_ package__ as it is part of the interfaces defining a JavaPOS device service. This will not cause any backward compatibility issues the interface should only be referenced internally by classes at the _javapos-contracts_ and _javapos-config-loader_ modules. 
+**So the solution is to move this interface to the _jpos.services_ package** as it is part of the interfaces defining a JavaPOS device service. This will not cause any backward compatibility issues the interface should only be referenced internally by classes at the _javapos-contracts_ and _javapos-config-loader_ modules. 
