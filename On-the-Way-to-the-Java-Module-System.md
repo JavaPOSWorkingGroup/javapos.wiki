@@ -364,3 +364,15 @@ There are several points for such a decoupling in JavaPOS:
 4. Instantiation of a _jpos.config.JposRegPopulator_. The affected method is _jpos.loader.simple.SimpleServiceManager.initRegPopulator()_.
 
 
+## Software Engineering House Keeping
+
+There are several smaller issues to tackle regarding code cleanliness:
+
+1. Adding Junit tests for device control logic.
+2. Get rid of all compiler warnings.
+3. Introduce generic types for internal implementation parts.
+4. Extend public JavaPOS APIs regarding generic types and enabling for streaming APIs while preserving the old API for backward compatibility.
+
+## Implementation Plan
+
+TODO  
