@@ -1,4 +1,5 @@
-Originally the source has been been hosted (and they still are) at http://javapos.com.
+Originally the source had been been hosted at http://javapos.com. But the content of these pages is gone... 
+The domain javapos.com (as well as javapos.org) is now under control of the [OMG organization](https://www.omg.org/retail/unified-pos.htm).
 
 When the migration of the JavaPOS sources to GitHub was planned targeting a more fine granular library distribution design, some issues come up, which required an adjusted Java package design. This page describes the new library design and the solution for the found issues.
 
